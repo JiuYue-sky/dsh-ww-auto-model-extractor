@@ -1,6 +1,6 @@
 # [非官方]《鸣潮》（Wuthering Waves）角色风格化 Blender 展示与交接管线（`dsh-ww-auto-model-extractor`）
 
-![Version](https://img.shields.io/badge/version-v0.1.2-blue)
+![Version](https://img.shields.io/badge/version-v0.2.0-blue)
 ![Unofficial](https://img.shields.io/badge/status-Unofficial_Research_Tool-orange)
 ![DSH](https://img.shields.io/badge/DeepSeek_Harness-Cordis_4_(%3E%3D0.2.1--rc.2)-6E40C9)
 ![License](https://img.shields.io/badge/license-MIT_(Original_Code)-green)
@@ -8,7 +8,7 @@
 ![Blender](https://img.shields.io/badge/Blender-3.6%2B_%7C_4.x_%7C_5.x-E87D0D)
 ![Unreal Engine](https://img.shields.io/badge/Unreal_Engine-Not_Required-lightgrey)
 
-> **DeepSeek Harness 专用 Cordis 4 插件包（`v0.1.2`）** — 面向本机合法《鸣潮》（Wuthering Waves）正式服已实装自机角色的贴图三级审计、隔离 Blender 沙盒风格化卡通渲染与动作表情展示、多门禁核验及标准化 UE 交接包生成管线（无需本机安装 Unreal Engine）。
+> **DeepSeek Harness 专用 Cordis 4 插件包（`v0.2.0`）** — 面向本机合法《鸣潮》（Wuthering Waves）正式服已实装自机角色的贴图三级审计、隔离 Blender 沙盒风格化卡通渲染与动作表情展示、多门禁核验及标准化 UE 交接包生成管线（无需本机安装 Unreal Engine）。
 
 > [!WARNING]
 > **非官方项目声明与合规红线（Unofficial Notice & Compliance Boundaries）**
@@ -116,6 +116,16 @@ dsh-ww-auto-model-extractor/
 - **更新方式**：在 DSH 客户端「插件管理」点击「更新」，或运行 `dsh plugin update dsh-ww-auto-model-extractor`，亦可运行 `dsh plugin add <新版 .tgz 下载链接>`；升级后调用 `dsh_ww_self_audit` 验证状态为 `PASS`。
 - **维护者联系邮箱**：`jiuyue200712@gmail.com`（欢迎通过 GitHub Issues 或邮件反馈跨机兼容问题或版权方沟通）。
 - **包内完整参考文档**（DSH 详情页不支持相对链接跳转，可在本地目录直接查阅）：`docs/USER_GUIDE_AND_NOTICES.md`、`docs/UPDATING_AND_RELEASE_GUIDE.md`、`docs/REFERENCES.md`、`NOTICE.md`、`THIRD_PARTY_LICENSES.md`、`SECURITY.md`。
+
+---
+
+## 社区贡献者与致谢（Contributors & Acknowledgements）
+
+感谢以下社区贡献者通过高质量复现报告与技术建议帮助持续完善本项目：
+
+| 贡献者 | 贡献内容 | 相关记录 |
+| :--- | :--- | :--- |
+| [@iamjager416](https://github.com/iamjager416) | 逐像素复现并定位 Alpha 全 0 的卡渲遮罩/LUT 贴图被误判为 `all_zero_textures` 导致 `Ramp` / `TypeMask` / `HairUVMap` / `CommonNoiseMap` 未接入材质的问题，并提出 RGB 非零判据与分级审计建议 | [Issue #1](https://github.com/JiuYue-sky/dsh-ww-auto-model-extractor/issues/1)（已于 `v0.2.0` 彻底修复） |
 
 ---
 

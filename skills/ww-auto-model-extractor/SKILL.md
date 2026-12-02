@@ -1,6 +1,6 @@
 ---
 name: ww-auto-model-extractor
-version: 0.1.2
+version: 0.2.0
 description: 【非官方】面向本机合法《鸣潮》（Wuthering Waves）正式服已实装角色的贴图三级审计、隔离 Blender 沙盒风格化卡渲与动作表情展示、多门禁核验与标准化 UE 交接包管线（无需本机安装 Unreal Engine）。
 whenToUse: 当用户希望对本机合法《鸣潮》（Wuthering Waves）正式服已实装自机角色进行 Blender 风格化材质/动作展示核验或生成标准化 UE 交接包时触发。
 ---
