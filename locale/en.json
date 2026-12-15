@@ -1,6 +1,7 @@
 {
   "meta": {
     "title": "[Unofficial] Wuthering Waves Stylized Blender Showcase & Handoff",
-    "description": "[Unofficial] Stylized texture auditing, isolated Blender toon-shader & in-game motion showcase, multi-gate verification, and standardized UE-handoff pipeline for released Wuthering Waves characters (no UE required)."
+    "description": "[Unofficial] Stylized texture auditing, isolated Blender toon-shader & in-game motion showcase, multi-gate verification, and standardized UE-handoff pipeline for released Wuthering Waves characters (no UE required).",
+    "detail": "docs/DETAIL.en.md"
   }
 }

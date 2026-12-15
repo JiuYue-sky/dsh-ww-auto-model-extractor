@@ -5,6 +5,32 @@
 
 ---
 
+## [0.2.1] - 2026-12-15
+
+### 中文更新说明（DSH `0.3.0-rc.2` / Cordis 4.2 全面适配、原生 Schemastery 配置与多语言详情页）
+- **DeepSeek Harness `0.3.0-rc.2` / Cordis `4.2.0` 全链路适配**：
+  - **补齐 `peerDependencies` 0.3.0 预发布分支**：在 `package.json` 中为 `@deepseek-ai/dsh-tools` 与 `@deepseek-ai/dsh-skill` 同步补齐 `>=0.2.2-0 <0.2.3 || >=0.2.3-0 <0.3.0 || >=0.3.0-0 <1.0.0`，与 `engines.dsh` 完全一致，消除 `pnpm` 严格 SemVer 模式在 `0.3.0-rc.2` 下的 unmet peer 告警。
+  - **导出原生 Schemastery `Config` Schema**：在 `lib/index.js` 中按需加载 `@deepseek-ai/schemastery` 并导出标准 `Config`（`enabled` 布尔开关默认 `true`、`maxAnims` 整数范围 `1..64` 默认 `6`），支持 DSH `0.3.0` 的 `config-schema` 校验与图形化配置编辑；在无 `node_modules` 的独立测试环境中保持 `Config === undefined`，避免暴露非 Schemastery 占位对象。
+  - **精简 Cordis 4.2 注入生命周期**：移除 `apply()` 内冗余的二次 `ctx.inject(["tools"], ...)` 嵌套与无效手动 disposer 返回值，直接复用顶层 `export const inject = ["tools"]` 与 Cordis 4.2 自动 effect 卸载机制，保留 `skills` 的可选延迟注入。
+  - **支持 DSH 0.3.0 双语插件详情页（`meta.detail`）与 32 KiB 市场内联图标规范**：新增自包含英文插件详情页 `docs/DETAIL.en.md`，在 `locale/zh.json` 与 `locale/en.json` 中分别配置 `meta.detail`（`README.md` / `docs/DETAIL.en.md`）；并将 `icon.png` 无损重采样为 `180×180` 真彩 RGBA PNG（`29.64 KiB`），同时满足清单 `256 KiB` 与官方市场索引内联 `32 KiB` 双重上限且无色彩断层。
+- **核心自检、动态版本 UA 与 CI 基线升级**：
+  - `core/env_bootstrap.py` 的请求 `User-Agent` 改为动态读取 `CORE_VERSION`；
+  - `core/self_audit.py`、`tests/test_dsh_contract.mjs` 与 `tests/test_pipeline_suite.py` 新增对 `0.3.0` `peerDependencies`、`meta.detail` 文件有效性、`icon.png <= 32 KiB`、Schemastery `Config` 导出规则及 DSH 0.3.0 已移除 API（`ctx.root`、`setExecutor`、`dsh-tool-executor-*`、`dsh-client-runtime`）的自动拦截校验；
+  - GitHub Actions `ci-verify.yml` 与 `release-packager.yml` 升级至 Node `24` 基线。
+
+### English Release Notes (DSH `0.3.0-rc.2` / Cordis 4.2 Full Compatibility, Native Schemastery `Config` & Bilingual `meta.detail`)
+- **Full DeepSeek Harness `0.3.0-rc.2` / Cordis `4.2.0` Alignment**:
+  - **Synchronized `peerDependencies` for `0.3.0` Prereleases**: Extended `@deepseek-ai/dsh-tools` and `@deepseek-ai/dsh-skill` peer ranges with `>=0.2.2-0 <0.2.3 || >=0.2.3-0 <0.3.0 || >=0.3.0-0 <1.0.0` to match `engines.dsh` and eliminate strict `pnpm` unmet-peer warnings on `0.3.0-rc.2`.
+  - **Native Schemastery `Config` Export**: `lib/index.js` now dynamically loads `@deepseek-ai/schemastery` and exports a native `Config` schema (`enabled: boolean = true`, `maxAnims: natural(1..64) = 6`) for DSH `0.3.0`'s `config-schema` / `config-editor`, while safely remaining `undefined` outside DSH runtimes.
+  - **Streamlined Cordis 4.2 Registration**: Removed redundant nested `ctx.inject(["tools"], ...)` and dead manual disposer returns inside `apply()`, relying directly on top-level `export const inject = ["tools"]` and Cordis 4.2 automatic effect teardown while keeping optional `skills` injection.
+  - **DSH `0.3.0` `meta.detail` & `<= 32 KiB` Market-Index Icon**: Added standalone English detail document `docs/DETAIL.en.md`, wired `meta.detail` in `locale/zh.json` and `locale/en.json`, and re-encoded `icon.png` as a clean `180×180` true-RGBA PNG (`29.64 KiB`, meeting both the `256 KiB` manifest cap and the `32 KiB` market-index inline icon cap without palette banding).
+- **Self-Audit, Dynamic `User-Agent` & CI Baseline Updates**:
+  - Updated `core/env_bootstrap.py` to derive its `User-Agent` dynamically from `CORE_VERSION`.
+  - Expanded `core/self_audit.py`, `tests/test_dsh_contract.mjs`, and `tests/test_pipeline_suite.py` to enforce DSH `0.3.0` peer ranges, `meta.detail` resolution, `icon.png <= 32 KiB`, `Config` export hygiene, and absence of removed DSH `0.3.0` APIs (`ctx.root`, `setExecutor`, `dsh-tool-executor-*`, `dsh-client-runtime`).
+  - Upgraded GitHub Actions workflows to Node `24`.
+
+---
+
 ## [0.2.0] - 2026-12-02
 
 ### 中文更新说明（贴图非预乘像素审计根因修复、卡渲 LUT/遮罩全接入与密钥原子校验加固）

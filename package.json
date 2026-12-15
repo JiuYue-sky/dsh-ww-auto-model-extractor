@@ -1,6 +1,6 @@
 {
   "name": "dsh-ww-auto-model-extractor",
-  "version": "0.2.0",
+  "version": "0.2.1",
   "displayName": "《鸣潮》（Wuthering Waves）角色风格化 Blender 展示与交接管线（非官方）",
   "description": "【非官方】面向本机合法《鸣潮》（Wuthering Waves）正式服已实装自机角色的贴图三级审计、隔离 Blender 沙盒风格化卡渲与动作表情展示、多门禁核验及标准化 UE 交接包管线（无需本机安装 UE）。",
   "type": "module",
@@ -69,8 +69,8 @@
   },
   "peerDependencies": {
     "@deepseek-ai/cordis": "^4.0.1",
-    "@deepseek-ai/dsh-tools": ">=0.1.7-rc.1 <0.2.0 || >=0.2.0-0 <0.2.1 || >=0.2.1-0 <0.2.2 || >=0.2.2-0 <1.0.0",
-    "@deepseek-ai/dsh-skill": ">=0.1.7-rc.1 <0.2.0 || >=0.2.0-0 <0.2.1 || >=0.2.1-0 <0.2.2 || >=0.2.2-0 <1.0.0",
+    "@deepseek-ai/dsh-tools": ">=0.1.7-rc.1 <0.2.0 || >=0.2.0-0 <0.2.1 || >=0.2.1-0 <0.2.2 || >=0.2.2-0 <0.2.3 || >=0.2.3-0 <0.3.0 || >=0.3.0-0 <1.0.0",
+    "@deepseek-ai/dsh-skill": ">=0.1.7-rc.1 <0.2.0 || >=0.2.0-0 <0.2.1 || >=0.2.1-0 <0.2.2 || >=0.2.2-0 <0.2.3 || >=0.2.3-0 <0.3.0 || >=0.3.0-0 <1.0.0",
     "@deepseek-ai/schemastery": ">=3.18.4 <4"
   },
   "peerDependenciesMeta": {

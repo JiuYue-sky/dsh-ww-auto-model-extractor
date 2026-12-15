@@ -1,14 +1,14 @@
 # [非官方]《鸣潮》（Wuthering Waves）角色风格化 Blender 展示与交接管线（`dsh-ww-auto-model-extractor`）
 
-![Version](https://img.shields.io/badge/version-v0.2.0-blue)
+![Version](https://img.shields.io/badge/version-v0.2.1-blue)
 ![Unofficial](https://img.shields.io/badge/status-Unofficial_Research_Tool-orange)
-![DSH](https://img.shields.io/badge/DeepSeek_Harness-Cordis_4_(%3E%3D0.2.1--rc.2)-6E40C9)
+![DSH](https://img.shields.io/badge/DeepSeek_Harness-Cordis_4.2_(0.2.1--rc.2_~_0.3.0%2B)-6E40C9)
 ![License](https://img.shields.io/badge/license-MIT_(Original_Code)-green)
 ![Platform](https://img.shields.io/badge/platform-Windows_10%2F11_x64-0078D6)
 ![Blender](https://img.shields.io/badge/Blender-3.6%2B_%7C_4.x_%7C_5.x-E87D0D)
 ![Unreal Engine](https://img.shields.io/badge/Unreal_Engine-Not_Required-lightgrey)
 
-> **DeepSeek Harness 专用 Cordis 4 插件包（`v0.2.0`）** — 面向本机合法《鸣潮》（Wuthering Waves）正式服已实装自机角色的贴图三级审计、隔离 Blender 沙盒风格化卡通渲染与动作表情展示、多门禁核验及标准化 UE 交接包生成管线（无需本机安装 Unreal Engine）。
+> **DeepSeek Harness 专用 Cordis 4.2 插件包（`v0.2.1`）** — 面向本机合法《鸣潮》（Wuthering Waves）正式服已实装自机角色的贴图三级审计、隔离 Blender 沙盒风格化卡通渲染与动作表情展示、多门禁核验及标准化 UE 交接包生成管线（无需本机安装 Unreal Engine）。
 
 > [!WARNING]
 > **非官方项目声明与合规红线（Unofficial Notice & Compliance Boundaries）**
@@ -36,7 +36,7 @@
 
 | 组件 | 版本要求 | 是否必需 | 说明 |
 | :--- | :--- | :---: | :--- |
-| **DeepSeek Harness** | `>=0.2.1-rc.2 <1.0.0`（Cordis 4） | **必需** | 支持桌面端 / Web / CLI Profile，Node.js `>=20` |
+| **DeepSeek Harness** | `>=0.2.1-rc.2 <1.0.0`（实测适配 **`0.3.0-rc.2` / Cordis 4.2**） | **必需** | 支持桌面端 / Web / CLI Profile；DSH 0.3.0 桌面端已内置 Node `24.22.3`，独立 CLI / npm 宿主需 Node `^24.22.3 \|\| >=26.13.1`（插件自身脚本兼容 Node `>=20`） |
 | **操作系统** | Windows 10 / 11 (x64) | **必需** | 支持国服、国际服、Steam、Epic、WeGame 与自定义安装目录 |
 | **《鸣潮》正式服客户端** | 本地官方正版正式服客户端 | **必需（硬门禁）** | 缺失时立即报错终止（`FATAL_MISSING_WUTHERING_WAVES`），严禁下载游戏 |
 | **本地 FModel 密钥关联** | 本地 FModel 配置或宿主机自备 `.json`/`.zip`/`.txt`/目录 | **自动复用 / 缺失时暂停** | **本插件不提供且不搜索密钥**（未准备时可先关闭本插件另开会话或手动寻找）；检测到本机已有配置或提供路径时不询问来源、自动备份关联并直接使用，仅在密钥不可用时明确提醒 |
@@ -90,9 +90,9 @@ dsh-ww-auto-model-extractor/
 ├── bin/ww-extract/              # 无头解析子进程及开源解码库（Zlib-ng/Detex/ACL，不含专有 Oodle DLL）
 ├── bundled_addons/              # 随包 UEFormat Blender 扩展（含完整 GPL-3.0 LICENSE）
 ├── core/                        # 核心状态机、拼音直检、贴图三级审计、Blender 风格化装配与合规自检
-├── docs/                        # 使用指南、发版运维指南与上游组件登记
-├── lib/index.js                 # DeepSeek Harness Cordis 4 插件入口（注册 5 工具 + 内嵌 Skill）
-├── locale/                      # DSH 多语言插件卡片元数据（zh.json、en.json）
+├── docs/                        # 使用指南、发版运维指南、英文插件详情页（DETAIL.en.md）与上游组件登记
+├── lib/index.js                 # DeepSeek Harness Cordis 4.2 插件入口（注册 5 工具 + 内嵌 Skill + Schemastery Config）
+├── locale/                      # DSH 多语言插件卡片与详情页元数据（zh.json、en.json，含 meta.detail）
 ├── skills/ww-auto-model-extractor/SKILL.md  # 内嵌 SOP 指令契约
 ├── tests/                       # Node Cordis 4 契约测试与 Python 回归测试套件
 ├── CHANGELOG.md                 # 语义化版本变更日志
@@ -103,7 +103,7 @@ dsh-ww-auto-model-extractor/
 ├── README.md                    # DSH 插件详情页与 GitHub 共用自包含主文档
 ├── SECURITY.md                  # 安全红线、漏洞报告与版权方响应渠道
 ├── cordis.patch.yml             # Cordis 4 Bundle 声明补丁
-├── icon.png                     # 插件图标（<= 256 KiB）
+├── icon.png                     # 插件图标（<= 32 KiB 真彩 RGBA，同时满足清单 256 KiB 与市场内联 32 KiB 上限）
 ├── orchestrator.py              # 单入口 JSON CLI 调度器
 ├── package.json                 # npm / DSH 插件清单
 └── tools.schema.json            # 与 lib/index.js 严格同步的 5 工具 JSON Schema

@@ -1,8 +1,8 @@
 /**
- * Contract test for DeepSeek Harness (0.2.2+) Cordis plugin `dsh-ww-auto-model-extractor`.
+ * Contract test for DeepSeek Harness (0.2.1-rc.2 / 0.3.0+ · Cordis 4.2) plugin `dsh-ww-auto-model-extractor`.
  * Verifies:
- *  1. package.json DSH manifest fields, icon <= 256 KiB, cordis.patch.yml existence.
- *  2. lib/index.js loads cleanly as ESM and registers all 5 tools + embedded SOP skill on mock Cordis ctx.
+ *  1. package.json DSH manifest fields, engines.dsh & peerDependencies 0.3.0 alignment, icon <= 32 KiB (market inline) / 256 KiB (manifest), locale meta.detail, cordis.patch.yml.
+ *  2. lib/index.js loads cleanly as ESM, respects Cordis 4.2 / DSH 0.3.0 contracts (no removed APIs, native Schemastery Config builder), and registers all 5 tools + embedded SOP skill.
  *  3. Tool names & parameters stay in sync with tools.schema.json.
  *  4. Every tool's output.render() returns ContentBlock[] (never bare string).
  *  5. Actually executes `dsh_ww_self_audit` through the Node -> Python orchestrator bridge!
@@ -30,12 +30,19 @@ async function main() {
     "package.json repository.url must point to the canonical GitHub repo"
   );
   assert.ok(
-    String(pkg.engines?.dsh || "").includes(">=0.2.2-0"),
-    "engines.dsh must include explicit 0.2.2 prerelease branch for node-semver compatibility"
+    String(pkg.engines?.dsh || "").includes(">=0.2.2-0") && String(pkg.engines?.dsh || "").includes(">=0.3.0-0"),
+    "engines.dsh must include explicit 0.2.2 and 0.3.0 prerelease branches for node-semver compatibility"
   );
   assert.ok(pkg.engines?.dsh, "engines.dsh must be declared");
   assert.ok(pkg.engines.dsh.startsWith(">="), "engines.dsh must declare lower bound");
   assert.ok(!pkg.engines.dsh.includes("<0.4.0"), "engines.dsh must not artificially cap future DSH 0.4+ updates");
+  for (const peerName of ["@deepseek-ai/dsh-tools", "@deepseek-ai/dsh-skill"]) {
+    const peerRange = String(pkg.peerDependencies?.[peerName] || "");
+    assert.ok(
+      peerRange.includes(">=0.3.0-0"),
+      `peerDependencies[${peerName}] must include >=0.3.0-0 for strict pnpm SemVer parity on DSH 0.3.0-rc.*`
+    );
+  }
   assert.match(pkg.description || "", /[\u4e00-\u9fff]/, "package.json description must contain Chinese text");
   assert.equal(pkg.dsh?.bundle?.patch, "./cordis.patch.yml");
   assert.ok(fs.existsSync(path.join(PLUGIN_ROOT, "cordis.patch.yml")), "cordis.patch.yml must exist");
@@ -52,6 +59,17 @@ async function main() {
   assert.match(zhLoc.meta?.title || "", /[\u4e00-\u9fff]/, "locale/zh.json meta.title must be Chinese");
   assert.match(zhLoc.meta?.description || "", /[\u4e00-\u9fff]/, "locale/zh.json meta.description must be Chinese");
   assert.ok(enLoc.meta?.title && enLoc.meta?.description, "locale/en.json meta.title & description must be non-empty");
+  for (const [locName, locObj] of [["locale/zh.json", zhLoc], ["locale/en.json", enLoc]]) {
+    const detailRel = locObj.meta?.detail;
+    assert.ok(typeof detailRel === "string" && detailRel.endsWith(".md"), `${locName} must declare meta.detail pointing to a Markdown file`);
+    assert.ok(!detailRel.includes("\\") && !detailRel.includes(".."), `${locName} meta.detail must be a safe package-relative POSIX path`);
+    const detailAbs = path.join(PLUGIN_ROOT, ...detailRel.split("/"));
+    assert.ok(fs.existsSync(detailAbs), `${locName} meta.detail target must exist: ${detailRel}`);
+    assert.ok(fs.statSync(detailAbs).size <= 1024 * 1024, `${locName} meta.detail must be <= 1 MiB per DSH 0.3.0 detailMaxBytes`);
+    const detailTxt = fs.readFileSync(detailAbs, "utf8");
+    const deadDetailLinks = detailTxt.match(/\[[^\]]+\]\((?!https?:\/\/|#|mailto:)[^)]+\.md(?:#[^)]*)?\)/gi);
+    assert.equal(deadDetailLinks, null, `${detailRel} must not contain unclickable relative .md links: ${JSON.stringify(deadDetailLinks)}`);
+  }
 
   // 1c. Validate DSH README has NO unclickable relative .md links & includes full bilingual disclaimer + contact + structure
   const readmeRaw = fs.readFileSync(path.join(PLUGIN_ROOT, "README.md"), "utf8");
@@ -65,6 +83,7 @@ async function main() {
   const iconPath = path.join(PLUGIN_ROOT, pkg.icon);
   assert.ok(fs.existsSync(iconPath), "icon.png must exist");
   assert.ok(fs.statSync(iconPath).size <= 256 * 1024, "icon.png must be <= 256 KiB per DSH manifest spec");
+  assert.ok(fs.statSync(iconPath).size <= 32 * 1024, "icon.png should be <= 32 KiB for DSH 0.3.0 plugin-market-index inline icon compatibility");
 
   const bannerPath = path.join(PLUGIN_ROOT, "assets", "banner.png");
   assert.ok(fs.existsSync(bannerPath), "assets/banner.png must exist");
@@ -76,12 +95,41 @@ async function main() {
   assert.ok(skillRaw.includes("name: ww-auto-model-extractor"), "SKILL.md must declare kebab-case name");
   assert.ok(skillRaw.includes("dsh_ww_preflight_check"), "SKILL.md must enforce dsh_ww_preflight_check");
 
-  // 3. Load lib/index.js with mock Cordis 4 ctx & verify strict Cordis 4 plugin contract
+  // 3. Load lib/index.js with mock Cordis 4.2 ctx & verify strict Cordis 4.2 / DSH 0.3.0 plugin contract
+  const indexSrc = fs.readFileSync(path.join(PLUGIN_ROOT, "lib", "index.js"), "utf8");
+  for (const removedApi of ["ctx.root", "setExecutor(", "dsh-tool-executor-", "dsh-client-runtime"]) {
+    assert.ok(!indexSrc.includes(removedApi), `lib/index.js must not reference removed DSH 0.3.0 API: ${removedApi}`);
+  }
   const mod = await import(pathToFileURL(path.join(PLUGIN_ROOT, "lib", "index.js")).href);
   assert.equal(typeof mod.apply, "function", "Plugin must export apply()");
   assert.notEqual(mod.apply.constructor.name, "AsyncFunction", "Cordis 4 apply() MUST be synchronous!");
   assert.ok(Array.isArray(mod.inject), "Cordis 4 inject MUST be an array (never {optional: ...}!)");
   assert.ok(mod.inject.includes("tools"), "Cordis 4 inject must include 'tools'");
+  assert.equal(typeof mod.buildConfigSchema, "function", "Plugin must export buildConfigSchema(Schema) for native Schemastery Config");
+  if (mod.Config !== undefined) {
+    assert.equal(
+      Reflect.get(mod.Config, Symbol.for("schemastery")),
+      true,
+      "Exported Config MUST be a genuine native Schemastery schema (or undefined when outside DSH)"
+    );
+  }
+  // Verify buildConfigSchema wires enabled + maxAnims cleanly against a Schemastery-shaped builder
+  const capturedConfigFields = {};
+  const chainable = (kind) => {
+    const node = { kind, ops: [] };
+    node.min = (v) => { node.ops.push(["min", v]); return node; };
+    node.max = (v) => { node.ops.push(["max", v]); return node; };
+    node.default = (v) => { node.ops.push(["default", v]); return node; };
+    node.description = (v) => { node.ops.push(["description", v]); return node; };
+    return node;
+  };
+  const mockSchemastery = {
+    object(fields) { Object.assign(capturedConfigFields, fields); return { type: "object", fields }; },
+    boolean: () => chainable("boolean"),
+    natural: () => chainable("natural"),
+  };
+  const builtCfg = mod.buildConfigSchema(mockSchemastery);
+  assert.ok(builtCfg && capturedConfigFields.enabled && capturedConfigFields.maxAnims, "buildConfigSchema must declare enabled and maxAnims");
   assert.equal(typeof mod.resolvePythonExecutable, "function");
   const resolvedPy = mod.resolvePythonExecutable();
   assert.ok(resolvedPy && resolvedPy.exe, "resolvePythonExecutable() must resolve a valid Python 3 interpreter");
